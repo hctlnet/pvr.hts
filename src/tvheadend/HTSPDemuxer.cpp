@@ -37,6 +37,20 @@ static const size_t MAX_PKT_BUFFER_BYTES = 64 * 1024 * 1024;
 using namespace tvheadend;
 using namespace tvheadend::utilities;
 
+namespace
+{
+// Tvheadend sends the sample rate of an audio stream as its MPEG-4 sampling frequency index
+uint32_t SampleRate(uint32_t rate)
+{
+  static const uint32_t rates[] = {96000, 88200, 64000, 48000, 44100, 32000, 24000,
+                                   22050, 16000, 12000, 11025, 8000,  7350};
+
+  if (rate < sizeof(rates) / sizeof(rates[0]))
+    return rates[rate];
+  return rate > 15 ? rate : 48000;
+}
+} // namespace
+
 HTSPDemuxer::HTSPDemuxer(const std::shared_ptr<InstanceSettings>& settings,
                          IHTSPDemuxPacketHandler& demuxPktHdl,
                          HTSPConnection& conn)
@@ -856,7 +870,7 @@ bool HTSPDemuxer::AddTVHStream(uint32_t idx, const char* type, htsmsg_field_t* f
   if (stream.GetCodecType() == PVR_CODEC_TYPE_AUDIO)
   {
     stream.SetChannels(htsmsg_get_u32_or_default(&f->hmf_msg, "channels", 2));
-    stream.SetSampleRate(htsmsg_get_u32_or_default(&f->hmf_msg, "rate", 48000));
+    stream.SetSampleRate(SampleRate(htsmsg_get_u32_or_default(&f->hmf_msg, "rate", 3)));
 
     if (m_rdsIdx == 0)
     {
