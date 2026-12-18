@@ -822,6 +822,8 @@ bool HTSPDemuxer::AddTVHStream(uint32_t idx, const char* type, htsmsg_field_t* f
     codecName = "MPEG2VIDEO";
   else if (!strcmp(type, "TEXTSUB"))
     codecName = "TEXT";
+  else if (!strcmp(type, "AC-4"))
+    codecName = "AC4";
   else
     codecName = type;
 
